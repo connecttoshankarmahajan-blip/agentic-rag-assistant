@@ -7,3 +7,4 @@ langchain-text-splitters
 langchain-core
 chromadb
 beautifulsoup4
+pypdf
