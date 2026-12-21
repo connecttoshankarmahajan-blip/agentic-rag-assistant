@@ -13,56 +13,110 @@ from langgraph.prebuilt import ToolNode, tools_condition
 
 load_dotenv()
 
-# १. पेज सेटअप आणि कस्टम CSS (भारी लूकसाठी)
-st.set_page_config(page_title="NexusAI | Agentic RAG", page_icon="✨", layout="wide")
+# १. प्रोफेशनल पेज सेटअप
+st.set_page_config(
+    page_title="NexusAI | Enterprise Research Assistant",
+    page_icon="💠",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 
+# २. स्वच्छ आणि कॉर्पोरेट CSS डिझाइन (High Contrast & Readability)
 st.markdown("""
 <style>
-    /* मुख्य बॅकग्राउंड आणि फॉन्ट सुधारणा */
+    /* मुख्य बॅकग्राउंड */
     .stApp {
-        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        color: #f8fafc;
+        background-color: #F8FAFC;
+        color: #0F172A;
     }
-    /* चॅट बबल्सना आधुनिक लूक देणे */
+    /* साईडबार डिझाइन */
+    [data-testid="stSidebar"] {
+        background-color: #FFFFFF;
+        border-right: 1px solid #E2E8F0;
+    }
+    /* हेडर कार्ड */
+    .header-box {
+        background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+        padding: 24px 30px;
+        border-radius: 14px;
+        color: #FFFFFF !important;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+    }
+    .header-box h1 {
+        color: #FFFFFF !important;
+        font-size: 1.9rem;
+        margin: 0;
+        font-weight: 700;
+    }
+    .header-box p {
+        color: #DBEAFE !important;
+        margin: 6px 0 0 0;
+        font-size: 0.95rem;
+    }
+    /* चॅट मेसेज कार्ड्स */
     [data-testid="stChatMessage"] {
-        background-color: rgba(30, 41, 59, 0.7);
-        border: 1px solid rgba(148, 163, 184, 0.2);
-        border-radius: 15px;
-        padding: 15px;
-        margin-bottom: 10px;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        color: #0F172A !important;
     }
-    /* हेडर ग्रेडियंट टेक्स्ट */
-    .gradient-text {
-        background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        font-size: 2.5rem;
-        font-weight: 800;
-        margin-bottom: 0;
+    /* सर्व मजकूर स्पष्ट काळा ठेवणे */
+    .stMarkdown, p, li, span {
+        color: #0F172A;
+    }
+    /* हेडरमधील पांढरा मजकूर अबाधित ठेवणे */
+    .header-box h1, .header-box p {
+        color: #FFFFFF !important;
+    }
+    /* बटन्सना आधुनिक लूक */
+    .stButton > button {
+        background-color: #FFFFFF;
+        color: #1E293B;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    .stButton > button:hover {
+        border-color: #2563EB;
+        color: #2563EB;
+        background-color: #EFF6FF;
     }
 </style>
 """, unsafe_allow_html=True)
 
-# २. आकर्षक हेडर
-st.markdown('<p class="gradient-text">✨ NexusAI — Autonomous Research Agent</p>', unsafe_allow_html=True)
-st.caption("🚀 Powered by LangGraph Tool-Calling, ChromaDB Vector Search & Gemini")
-st.divider()
+# ३. कॉर्पोरेट हेडर बॅनर
+st.markdown("""
+<div class="header-box">
+    <h1>💠 NexusAI — Autonomous Web-Research Assistant</h1>
+    <p>Enterprise Agentic RAG powered by LangGraph, ChromaDB Vector Search & Google Gemini</p>
+</div>
+""", unsafe_allow_html=True)
 
-# ३. डावा साईडबार (Control Panel)
+# ४. साईडबार (Control Panel)
 with st.sidebar:
-    st.markdown("### 🌐 Knowledge Source")
+    st.markdown("### 🌐 Knowledge Base Setup")
     url_input = st.text_input(
-        "कोणत्याही वेबसाइटची लिंक (URL) द्या:",
+        "वेबसाइटची लिंक (URL) टाका:",
         value="https://wikipedia.org"
     )
-    st.info("💡 टीप: तुम्ही कोणत्याही Wikipedia आर्टिकल किंवा ब्लॉगची लिंक येथे टाकू शकता.")
+    st.caption("✅ वरील लिंकवरील माहिती AI ने वाचली आहे. तुम्ही कोणतीही दुसरी Wikipedia किंवा ब्लॉग लिंक टाकून Enter दाबू शकता.")
     
-    if st.button("🗑️ चॅट क्लिअर करा (Clear Chat)", use_container_width=True):
+    st.divider()
+    st.markdown("### ⚙️ System Status")
+    st.success("● Agentic Workflow: Active")
+    st.info("● Vector Store: ChromaDB Ready")
+    
+    st.divider()
+    if st.button("🗑️ संभाषण पुसा (Clear Chat)", use_container_width=True):
         st.session_state.messages = []
         st.rerun()
 
-# ४. एजंट सेटअप
+# ५. एजंट लॉजिक
 @st.cache_resource
 def setup_agent(url):
     loader = WebBaseLoader(url)
@@ -107,43 +161,47 @@ def setup_agent(url):
 
     return graph_builder.compile()
 
-agent = setup_agent(url_input)
+with st.spinner("डेटाबेस तयार होत आहे..."):
+    agent = setup_agent(url_input)
 
-# ५. तयार प्रश्न बटणे (Quick Prompts)
-st.markdown("**⚡ झटपट प्रश्न विचारा (Quick Prompts):**")
+# ६. तयार प्रश्न बटणे (Quick Actions)
+st.markdown("##### ⚡ झटपट प्रश्न निवडा किंवा खाली टाईप करा:")
 col1, col2, col3 = st.columns(3)
 selected_prompt = None
-if col1.button("📌 या पेजचा थोडक्यात सारांश सांगा", use_container_width=True):
+if col1.button("📌 थोडक्यात सारांश (Summary)", use_container_width=True):
     selected_prompt = "या वेबसाइटवरील माहितीचा थोडक्यात सारांश मराठीत सांगा."
-if col2.button("🔑 मुख्य संकल्पना (Key Concepts)", use_container_width=True):
-    selected_prompt = "या पेजवरील सर्वात महत्त्वाच्या ५ संकल्पना कोणत्या आहेत?"
-if col3.button("📝 Explain in Simple English", use_container_width=True):
+if col2.button("🔑 ५ महत्त्वाचे मुद्दे (Key Takeaways)", use_container_width=True):
+    selected_prompt = "या पेजवरील सर्वात महत्त्वाचे ५ मुद्दे कोणते आहेत?"
+if col3.button("🌐 Explain in Simple English", use_container_width=True):
     selected_prompt = "Explain the main topic of this page in simple English bullet points."
 
-# ६. चॅट हिस्ट्री दाखवणे
+st.write("")
+
+# ७. चॅट हिस्ट्री
 if "messages" not in st.session_state:
-    st.session_state.messages = []
+    st.session_state.messages = [
+        {"role": "assistant", "content": "नमस्कार! मी **NexusAI** आहे. डाव्या बाजूला दिलेल्या वेबसाइटची माहिती मी अभ्यासली आहे. तुम्ही त्याबद्दल कोणताही प्रश्न मराठी किंवा इंग्रजीतून विचारू शकता."}
+    ]
 
 for msg in st.session_state.messages:
-    avatar = "🧑‍💻" if msg["role"] == "user" else "🤖"
+    avatar = "👤" if msg["role"] == "user" else "💠"
     with st.chat_message(msg["role"], avatar=avatar):
         st.markdown(msg["content"])
 
-# ७. प्रश्न हाताळणे आणि एजंटची विचार प्रक्रिया (Thinking Status) दाखवणे
-user_query = st.chat_input("तुमचा प्रश्न येथे विचारा...") or selected_prompt
+# ८. युजर इनपुट आणि एजंट उत्तर
+user_query = st.chat_input("येथे तुमचा प्रश्न टाईप करा...") or selected_prompt
 
 if user_query:
     st.session_state.messages.append({"role": "user", "content": user_query})
-    with st.chat_message("user", avatar="🧑‍💻"):
+    with st.chat_message("user", avatar="👤"):
         st.markdown(user_query)
 
-    with st.chat_message("assistant", avatar="🤖"):
-        # एजंटची कृती लाईव्ह दाखवणे
-        with st.status("🧠 एजंट विचार करत आहे आणि माहिती शोधत आहे...", expanded=False) as status:
-            st.write("🔍 प्रश्नाचे विश्लेषण करत आहे...")
-            st.write("📚 Vector Database मधून संदर्भ तपासत आहे...")
+    with st.chat_message("assistant", avatar="💠"):
+        with st.status("🔍 एजंट माहिती तपासत आहे...", expanded=False) as status:
+            st.write("• प्रश्नाचा संदर्भ तपासत आहे...")
+            st.write("• ChromaDB मधून अचूक माहिती शोधत आहे...")
             res = agent.invoke({"messages": [HumanMessage(content=user_query)]})
-            status.update(label="✅ उत्तर तयार आहे!", state="complete", expanded=False)
+            status.update(label="✅ उत्तर तयार आहे", state="complete", expanded=False)
             
         output = res["messages"][-1].content
         answer = output[0]["text"] if isinstance(output, list) else output
