@@ -15,73 +15,166 @@ from langgraph.checkpoint.memory import MemorySaver
 
 load_dotenv()
 
+# १. पेज कॉन्फिगरेशन
 st.set_page_config(
-    page_title="NexusAI | Enterprise Research Assistant",
+    page_title="NexusAI | Intelligent Research Workspace",
     page_icon="💠",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
+# २. प्रीमियम SaaS CSS डिझाइन
 st.markdown("""
 <style>
-    .stApp { background-color: #F8FAFC; color: #0F172A; }
-    [data-testid="stSidebar"] { background-color: #FFFFFF; border-right: 1px solid #E2E8F0; }
-    .header-box {
-        background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
-        padding: 24px 30px; border-radius: 14px; color: #FFFFFF !important;
-        margin-bottom: 20px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+    @import url('https://googleapis.com');
+
+    html, body, [class*="css"] {
+        font-family: 'Inter', sans-serif;
     }
-    .header-box h1 { color: #FFFFFF !important; font-size: 1.9rem; margin: 0; font-weight: 700; }
-    .header-box p { color: #DBEAFE !important; margin: 6px 0 0 0; font-size: 0.95rem; }
+
+    /* मुख्य बॅकग्राउंड */
+    .stApp {
+        background-color: #F1F5F9;
+        color: #0F172A;
+    }
+
+    /* साईडबार स्टायलिंग */
+    [data-testid="stSidebar"] {
+        background-color: #FFFFFF;
+        border-right: 1px solid #E2E8F0;
+        padding-top: 1rem;
+    }
+
+    /* मुख्य प्रीमियम हेडर कार्ड */
+    .hero-card {
+        background: linear-gradient(120deg, #1E1B4B 0%, #312E81 50%, #2563EB 100%);
+        padding: 28px 32px;
+        border-radius: 16px;
+        color: #FFFFFF;
+        margin-bottom: 24px;
+        box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .hero-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+        color: #FFFFFF !important;
+        letter-spacing: -0.5px;
+    }
+    .hero-subtitle {
+        font-size: 0.98rem;
+        color: #CBD5E1 !important;
+        margin: 0 0 16px 0;
+    }
+    .badge-container {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .tech-badge {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(6px);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: #F8FAFC !important;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* चॅट मेसेज कार्ड्स */
     [data-testid="stChatMessage"] {
-        background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px;
-        padding: 16px 20px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 14px;
+        padding: 18px 22px;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
-    .stMarkdown, p, li, span { color: #0F172A; }
-    .header-box h1, .header-box p { color: #FFFFFF !important; }
+
+    /* सर्व मजकूर स्पष्ट ठेवणे */
+    .stMarkdown, p, li, label {
+        color: #1E293B;
+        line-height: 1.6;
+    }
+
+    /* Quick Prompt बटन्सना प्रीमियम कार्ड लूक */
     .stButton > button {
-        background-color: #FFFFFF; color: #1E293B; border: 1px solid #CBD5E1;
-        border-radius: 8px; font-weight: 500;
+        background-color: #FFFFFF;
+        color: #1E293B;
+        border: 1px solid #CBD5E1;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 500;
+        font-size: 0.9rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        transition: all 0.2s ease;
     }
-    .stButton > button:hover { border-color: #2563EB; color: #2563EB; background-color: #EFF6FF; }
+    .stButton > button:hover {
+        border-color: #2563EB;
+        color: #2563EB;
+        background-color: #EFF6FF;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12);
+    }
+
+    /* चॅट इनपुट बॉक्स */
+    [data-testid="stChatInput"] {
+        border-radius: 12px;
+        border: 1px solid #CBD5E1;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
 </style>
 """, unsafe_allow_html=True)
 
+# ३. प्रीमियम हेडर बॅनर
 st.markdown("""
-<div class="header-box">
-    <h1>💠 NexusAI — Stateful Agentic RAG Assistant</h1>
-    <p>Enterprise Agentic RAG with Conversational Memory & Bilingual Support (मराठी / English)</p>
+<div class="hero-card">
+    <div class="hero-title">💠 NexusAI Research Workspace</div>
+    <div class="hero-subtitle">Autonomous Web-Intelligence & Stateful Agentic RAG Assistant</div>
+    <div class="badge-container">
+        <span class="tech-badge">⚡ LangGraph Agent</span>
+        <span class="tech-badge">🧠 Conversational Memory</span>
+        <span class="tech-badge">🔍 ChromaDB Vector Search</span>
+        <span class="tech-badge">🌐 मराठी / English Support</span>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
 if "thread_id" not in st.session_state:
     st.session_state.thread_id = str(uuid.uuid4())
 
+# ४. साईडबार कंट्रोल पॅनेल
 with st.sidebar:
-    st.markdown("### 🌐 Knowledge Base Setup")
+    st.markdown("## ⚙️ Workspace Controls")
+    st.caption("तुमचा रिसर्च डेटा आणि भाषा येथून नियंत्रित करा.")
+    
     url_input = st.text_input(
-        "वेबसाइटची लिंक (URL) टाका:",
+        "🔗 वेबसाइट लिंक (Knowledge Source):",
         value="https://wikipedia.org"
     )
     
-    # नवीन भाषा निवडण्याचा पर्याय
-    st.markdown("### 🗣️ उत्तराची भाषा (Response Language)")
+    st.write("")
     lang_choice = st.radio(
-        "कोणत्या भाषेत उत्तर हवे?",
+        "🗣️ उत्तराची भाषा (Response Language):",
         ["Auto (प्रश्नाच्या भाषेत)", "मराठी (Marathi)", "English"],
         index=0
     )
     
     st.divider()
-    st.markdown("### ⚙️ System Status")
-    st.success("● LangGraph Memory: Active")
-    st.info("● Vector Store: ChromaDB Ready")
+    st.markdown("### 📊 System Health")
+    col_s1, col_s2 = st.columns(2)
+    col_s1.metric("Memory", "Active", "Thread")
+    col_s2.metric("Chunks", "Top-3", "RAG")
+    
     st.divider()
-    if st.button("🗑️ नवीन संभाषण सुरू करा (Reset Memory)", use_container_width=True):
+    if st.button("🔄 नवीन चॅट सुरू करा (Reset)", use_container_width=True):
         st.session_state.messages = []
         st.session_state.thread_id = str(uuid.uuid4())
         st.rerun()
 
+# ५. एजंट लॉजिक (Cached)
 @st.cache_resource
 def setup_agent(url):
     loader = WebBaseLoader(url)
@@ -127,39 +220,40 @@ def setup_agent(url):
     memory = MemorySaver()
     return graph_builder.compile(checkpointer=memory)
 
-with st.spinner("मेमरी आणि डेटाबेस तयार होत आहे..."):
+with st.spinner("🔄 डेटाबेस आणि मेमरी तयार होत आहे..."):
     agent = setup_agent(url_input)
 
-st.markdown("##### ⚡ झटपट प्रश्न निवडा किंवा खाली टाईप करा:")
-col1, col2, col3 = st.columns(3)
+# ६. झटपट प्रश्न (Quick Action Cards)
+st.markdown("##### ✨ झटपट कृती (Quick Prompts):")
+c1, c2, c3 = st.columns(3)
 selected_prompt = None
-if col1.button("📌 थोडक्यात सारांश (मराठीत)", use_container_width=True):
+if c1.button("📌 थोडक्यात सारांश (मराठीत)", use_container_width=True):
     selected_prompt = "या वेबसाइटवरील माहितीचा थोडक्यात सारांश सोप्या मराठीत सांगा."
-if col2.button("🔑 ५ महत्त्वाचे मुद्दे (मराठीत)", use_container_width=True):
+if c2.button("🔑 ५ महत्त्वाचे मुद्दे (मराठीत)", use_container_width=True):
     selected_prompt = "या पेजवरील सर्वात महत्त्वाचे ५ मुद्दे मराठीत सांगा."
-if col3.button("🌐 Explain in Simple English", use_container_width=True):
-    selected_prompt = "Explain the main topic of this page in simple English bullet points."
+if c3.button("🌐 Key Concepts (English)", use_container_width=True):
+    selected_prompt = "Explain the main concepts of this page in clear English bullet points."
 
 st.write("")
 
+# ७. चॅट हिस्ट्री आणि भाषांतर बटण
 if "messages" not in st.session_state:
     st.session_state.messages = [
-        {"role": "assistant", "content": "नमस्कार! मी **NexusAI** आहे. तुम्ही डाव्या बाजूला **मराठी** किंवा **English** भाषा निवडून कोणताही प्रश्न विचारू शकता."}
+        {"role": "assistant", "content": "नमस्कार! मी **NexusAI** आहे. मी वरील लिंकवरील माहिती अभ्यासली आहे. तुम्ही मराठी किंवा इंग्रजीतून कोणताही प्रश्न विचारू शकता!"}
     ]
 
-# चॅट हिस्ट्री आणि प्रत्येक उत्तराखाली 'मराठीत पहा' बटण
 for idx, msg in enumerate(st.session_state.messages):
-    avatar = "👤" if msg["role"] == "user" else "💠"
+    avatar = "🧑‍💻" if msg["role"] == "user" else "💠"
     with st.chat_message(msg["role"], avatar=avatar):
         st.markdown(msg["content"])
         if msg["role"] == "assistant" and idx > 0:
             if st.button("🇮🇳 हे उत्तर मराठीत भाषांतरित करा", key=f"tr_{idx}"):
                 selected_prompt = f"कृपया खालील मजकुराचे सोप्या आणि स्पष्ट मराठीत भाषांतर करा:\n\n{msg['content']}"
 
-user_query = st.chat_input("येथे तुमचा प्रश्न टाईप करा...") or selected_prompt
+# ८. इनपुट आणि रिस्पॉन्स
+user_query = st.chat_input("येथे तुमचा प्रश्न विचारा...") or selected_prompt
 
 if user_query:
-    # युजरने डाव्या बाजूला भाषा निवडली असल्यास ती सूचना जोडणे
     final_query = user_query
     if "मराठी" in lang_choice and "भाषांतर करा" not in user_query:
         final_query = f"{user_query} (कृपया या प्रश्नाचे उत्तर पूर्णपणे सोप्या आणि स्पष्ट मराठीत द्या.)"
@@ -167,11 +261,11 @@ if user_query:
         final_query = f"{user_query} (Please answer strictly in clear English.)"
 
     st.session_state.messages.append({"role": "user", "content": user_query})
-    with st.chat_message("user", avatar="👤"):
+    with st.chat_message("user", avatar="🧑‍💻"):
         st.markdown(user_query)
 
     with st.chat_message("assistant", avatar="💠"):
-        with st.status("🧠 मेमरी आणि माहिती तपासत आहे...", expanded=False) as status:
+        with st.status("🧠 एजंट विचार करत आहे आणि संदर्भ शोधत आहे...", expanded=False) as status:
             config = {"configurable": {"thread_id": st.session_state.thread_id}}
             res = agent.invoke({"messages": [HumanMessage(content=final_query)]}, config=config)
             status.update(label="✅ उत्तर तयार आहे", state="complete", expanded=False)
