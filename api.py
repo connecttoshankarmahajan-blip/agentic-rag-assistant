@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from typing import Annotated, TypedDict
@@ -12,17 +13,26 @@ from langgraph.graph import StateGraph, START
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode, tools_condition
 
-# .env फाईलमधून सुरक्षितरीत्या API Key लोड करणे
+# .env मधून API Key लोड करणे
 load_dotenv()
 
-# १. FastAPI ॲप सुरू करणे
+# FastAPI ॲप सुरू करणे
 app = FastAPI(
     title="NexusAI Agentic RAG API",
     description="Enterprise REST API for Autonomous Web-Research powered by LangGraph & Gemini",
     version="1.0.0"
 )
 
-# २. Pydantic Models (इनपुट आणि आउटपुट डेटा तपासणीसाठी)
+# कोणत्याही फ्रंटएंड (React/HTML) वरून API कॉल करता यावा म्हणून CORS परवानगी
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# डेटा फॉरमॅट ठरवणे (Pydantic Validation)
 class QueryRequest(BaseModel):
     question: str
     url: str = "https://wikipedia.org"
@@ -32,12 +42,12 @@ class QueryResponse(BaseModel):
     answer: str
     source_url: str
 
-# ३. एजंट तयार करणारे फंक्शन
+# Agentic RAG तयार करणारे मुख्य फंक्शन
 def create_agent(url: str):
     loader = WebBaseLoader(url)
     docs = loader.load()
-    text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-    splits = text_splitter.split_documents(docs)
+    text_splitter = RecursiveCharacterTextSplitter(chunk_size=1200, chunk_overlap=150)
+    splits = text_splitter.split_documents(docs)[:40]
     
     embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
     vectorstore = Chroma.from_documents(documents=splits, embedding=embeddings)
@@ -76,10 +86,10 @@ def create_agent(url: str):
 
     return graph_builder.compile()
 
-# ४. API Endpoints तयार करणे
+# API Endpoints
 @app.get("/")
 def home():
-    return {"status": "Online", "message": "NexusAI Agentic RAG API is running!"}
+    return {"status": "Online", "message": "NexusAI Agentic RAG API is live!"}
 
 @app.post("/ask", response_model=QueryResponse)
 def ask_agent(request: QueryRequest):

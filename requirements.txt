@@ -8,3 +8,5 @@ langchain-core
 chromadb
 beautifulsoup4
 pypdf
+fastapi
+uvicorn
