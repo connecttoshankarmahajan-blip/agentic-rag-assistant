@@ -78,12 +78,14 @@ with st.sidebar:
 def setup_agent(url):
     loader = WebBaseLoader(url)
     docs = loader.load()
-    text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-    splits = text_splitter.split_documents(docs)
+    text_splitter = RecursiveCharacterTextSplitter(chunk_size=1200, chunk_overlap=150)
+    # Free Tier Rate Limit टाळण्यासाठी पहिले 40 महत्त्वाचे तुकडे घेणे
+    splits = text_splitter.split_documents(docs)[:40]
     
     embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
     vectorstore = Chroma.from_documents(documents=splits, embedding=embeddings)
     retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
+
 
     @tool
     def search_knowledge_base(query: str) -> str:
