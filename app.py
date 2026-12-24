@@ -50,11 +50,10 @@ st.markdown("""
 st.markdown("""
 <div class="header-box">
     <h1>💠 NexusAI — Stateful Agentic RAG Assistant</h1>
-    <p>Enterprise Agentic RAG with Conversational Memory (LangGraph Checkpointer, ChromaDB & Gemini)</p>
+    <p>Enterprise Agentic RAG with Conversational Memory & Bilingual Support (मराठी / English)</p>
 </div>
 """, unsafe_allow_html=True)
 
-# प्रत्येक युजर सेशनसाठी स्वतंत्र Thread ID (Memory साठी)
 if "thread_id" not in st.session_state:
     st.session_state.thread_id = str(uuid.uuid4())
 
@@ -64,6 +63,15 @@ with st.sidebar:
         "वेबसाइटची लिंक (URL) टाका:",
         value="https://wikipedia.org"
     )
+    
+    # नवीन भाषा निवडण्याचा पर्याय
+    st.markdown("### 🗣️ उत्तराची भाषा (Response Language)")
+    lang_choice = st.radio(
+        "कोणत्या भाषेत उत्तर हवे?",
+        ["Auto (प्रश्नाच्या भाषेत)", "मराठी (Marathi)", "English"],
+        index=0
+    )
+    
     st.divider()
     st.markdown("### ⚙️ System Status")
     st.success("● LangGraph Memory: Active")
@@ -79,13 +87,11 @@ def setup_agent(url):
     loader = WebBaseLoader(url)
     docs = loader.load()
     text_splitter = RecursiveCharacterTextSplitter(chunk_size=1200, chunk_overlap=150)
-    # Free Tier Rate Limit टाळण्यासाठी पहिले 40 महत्त्वाचे तुकडे घेणे
     splits = text_splitter.split_documents(docs)[:40]
     
     embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
     vectorstore = Chroma.from_documents(documents=splits, embedding=embeddings)
     retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
-
 
     @tool
     def search_knowledge_base(query: str) -> str:
@@ -103,7 +109,7 @@ def setup_agent(url):
         messages: Annotated[list, add_messages]
 
     system_prompt = SystemMessage(
-        content="तू एक प्रोफेशनल AI रिसर्च असिस्टंट आहेस ज्याला मागील संभाषण लक्षात राहते. प्रश्नाचे उत्तर देण्यासाठी गरजेनुसार 'search_knowledge_base' टूल वापर आणि युजरच्या भाषेत स्पष्ट उत्तर दे."
+        content="तू एक प्रोफेशनल AI रिसर्च असिस्टंट आहेस ज्याला मागील संभाषण लक्षात राहते. प्रश्नाचे उत्तर देण्यासाठी गरजेनुसार 'search_knowledge_base' टूल वापर आणि मुद्देसूद स्पष्ट उत्तर दे."
     )
 
     def assistant_node(state: AgentState):
@@ -118,7 +124,6 @@ def setup_agent(url):
     graph_builder.add_conditional_edges("assistant", tools_condition)
     graph_builder.add_edge("tools", "assistant")
 
-    # मेमरी (Checkpointer) जोडणे
     memory = MemorySaver()
     return graph_builder.compile(checkpointer=memory)
 
@@ -128,10 +133,10 @@ with st.spinner("मेमरी आणि डेटाबेस तयार �
 st.markdown("##### ⚡ झटपट प्रश्न निवडा किंवा खाली टाईप करा:")
 col1, col2, col3 = st.columns(3)
 selected_prompt = None
-if col1.button("📌 थोडक्यात सारांश (Summary)", use_container_width=True):
-    selected_prompt = "या वेबसाइटवरील माहितीचा थोडक्यात सारांश मराठीत सांगा."
-if col2.button("🔑 ५ महत्त्वाचे मुद्दे (Key Takeaways)", use_container_width=True):
-    selected_prompt = "या पेजवरील सर्वात महत्त्वाचे ५ मुद्दे कोणते आहेत?"
+if col1.button("📌 थोडक्यात सारांश (मराठीत)", use_container_width=True):
+    selected_prompt = "या वेबसाइटवरील माहितीचा थोडक्यात सारांश सोप्या मराठीत सांगा."
+if col2.button("🔑 ५ महत्त्वाचे मुद्दे (मराठीत)", use_container_width=True):
+    selected_prompt = "या पेजवरील सर्वात महत्त्वाचे ५ मुद्दे मराठीत सांगा."
 if col3.button("🌐 Explain in Simple English", use_container_width=True):
     selected_prompt = "Explain the main topic of this page in simple English bullet points."
 
@@ -139,17 +144,28 @@ st.write("")
 
 if "messages" not in st.session_state:
     st.session_state.messages = [
-        {"role": "assistant", "content": "नमस्कार! मी **NexusAI** आहे. आता मला तुमचे मागील प्रश्नही लक्षात राहतात—तुम्ही सलग (Follow-up) प्रश्न विचारू शकता!"}
+        {"role": "assistant", "content": "नमस्कार! मी **NexusAI** आहे. तुम्ही डाव्या बाजूला **मराठी** किंवा **English** भाषा निवडून कोणताही प्रश्न विचारू शकता."}
     ]
 
-for msg in st.session_state.messages:
+# चॅट हिस्ट्री आणि प्रत्येक उत्तराखाली 'मराठीत पहा' बटण
+for idx, msg in enumerate(st.session_state.messages):
     avatar = "👤" if msg["role"] == "user" else "💠"
     with st.chat_message(msg["role"], avatar=avatar):
         st.markdown(msg["content"])
+        if msg["role"] == "assistant" and idx > 0:
+            if st.button("🇮🇳 हे उत्तर मराठीत भाषांतरित करा", key=f"tr_{idx}"):
+                selected_prompt = f"कृपया खालील मजकुराचे सोप्या आणि स्पष्ट मराठीत भाषांतर करा:\n\n{msg['content']}"
 
 user_query = st.chat_input("येथे तुमचा प्रश्न टाईप करा...") or selected_prompt
 
 if user_query:
+    # युजरने डाव्या बाजूला भाषा निवडली असल्यास ती सूचना जोडणे
+    final_query = user_query
+    if "मराठी" in lang_choice and "भाषांतर करा" not in user_query:
+        final_query = f"{user_query} (कृपया या प्रश्नाचे उत्तर पूर्णपणे सोप्या आणि स्पष्ट मराठीत द्या.)"
+    elif "English" in lang_choice and "भाषांतर करा" not in user_query:
+        final_query = f"{user_query} (Please answer strictly in clear English.)"
+
     st.session_state.messages.append({"role": "user", "content": user_query})
     with st.chat_message("user", avatar="👤"):
         st.markdown(user_query)
@@ -157,10 +173,11 @@ if user_query:
     with st.chat_message("assistant", avatar="💠"):
         with st.status("🧠 मेमरी आणि माहिती तपासत आहे...", expanded=False) as status:
             config = {"configurable": {"thread_id": st.session_state.thread_id}}
-            res = agent.invoke({"messages": [HumanMessage(content=user_query)]}, config=config)
+            res = agent.invoke({"messages": [HumanMessage(content=final_query)]}, config=config)
             status.update(label="✅ उत्तर तयार आहे", state="complete", expanded=False)
             
         output = res["messages"][-1].content
         answer = output[0]["text"] if isinstance(output, list) else output
         st.markdown(answer)
         st.session_state.messages.append({"role": "assistant", "content": answer})
+        st.rerun()
